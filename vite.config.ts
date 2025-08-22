@@ -1,0 +1,52 @@
+import path from 'path';
+import checker from 'vite-plugin-checker';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
+
+// ----------------------------------------------------------------------
+
+const PORT = 8081;
+
+export default defineConfig({
+  plugins: [
+    react(),
+    checker({
+      typescript: true,
+      eslint: {
+        useFlatConfig: true,
+        lintCommand: 'eslint "./src/**/*.{js,jsx,ts,tsx}"',
+        dev: { logLevel: ['error'] },
+      },
+      overlay: {
+        position: 'tl',
+        initialIsOpen: false,
+      },
+    }),
+  ],
+  resolve: {
+    alias: [
+      {
+        find: /^~(.+)/,
+        replacement: path.resolve(process.cwd(), 'node_modules/$1'),
+      },
+      {
+        find: /^src(.+)/,
+        replacement: path.resolve(process.cwd(), 'src/$1'),
+      },
+    ],
+    // Ensure dependencies that rely on React use the same instance to avoid duplicate React copies
+    dedupe: ['react', 'react-dom', '@mui/material'],
+  },
+  server: {
+    // Force HMR connection to use WSS
+    hmr: {
+      overlay: true,
+    },
+    // Enable file system watching
+    watch: {
+      usePolling: true,
+      interval: 1000,
+    },
+  },
+  preview: { port: PORT, host: true },
+});
